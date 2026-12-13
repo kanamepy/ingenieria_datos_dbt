@@ -1,0 +1,30 @@
+﻿version: 2
+
+models:
+  - name: int_github_releases
+    description: "Modelo intermedio que relaciona las publicaciones con sus repositorios y prepara las fechas para el modelo dimensional."
+    columns:
+      - name: release_id
+        description: "Identificador unico de la publicacion."
+      - name: repository_id
+        description: "Identificador del repositorio relacionado."
+      - name: repository_full_name
+        description: "Nombre completo del repositorio."
+      - name: tag_name
+        description: "Etiqueta de la version publicada."
+      - name: release_name
+        description: "Nombre de la publicacion."
+      - name: created_at
+        description: "Fecha y hora de creacion."
+      - name: published_at
+        description: "Fecha y hora de publicacion."
+      - name: publication_date
+        description: "Fecha de publicacion sin componente de hora."
+      - name: date_id
+        description: "Identificador de fecha en formato AAAAMMDD."
+      - name: prerelease
+        description: "Indica si corresponde a una version preliminar."
+      - name: draft
+        description: "Indica si la publicacion es un borrador."
+      - name: release_count
+        description: "Medida unitaria para contabilizar publicaciones."

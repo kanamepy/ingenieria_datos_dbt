@@ -1,0 +1,54 @@
+﻿version: 2
+
+models:
+  - name: stg_github_repositories
+    description: "Datos de repositorios de GitHub extraidos mediante Airbyte."
+    columns:
+      - name: repository_id
+        description: "Identificador unico del repositorio."
+      - name: repository_name
+        description: "Nombre del repositorio."
+      - name: full_name
+        description: "Nombre completo del repositorio y su propietario."
+      - name: language
+        description: "Lenguaje principal de programacion."
+      - name: size
+        description: "Tamano del repositorio informado por GitHub."
+      - name: is_fork
+        description: "Indica si el repositorio es una copia de otro."
+
+  - name: stg_github_releases
+    description: "Versiones y publicaciones de software obtenidas de GitHub."
+    columns:
+      - name: release_id
+        description: "Identificador unico de la publicacion."
+      - name: repository_full_name
+        description: "Nombre completo del repositorio relacionado."
+      - name: tag_name
+        description: "Etiqueta de la version publicada."
+      - name: release_name
+        description: "Nombre de la publicacion."
+      - name: created_at
+        description: "Fecha y hora de creacion."
+      - name: published_at
+        description: "Fecha y hora de publicacion."
+      - name: prerelease
+        description: "Indica si es una version preliminar."
+      - name: draft
+        description: "Indica si la publicacion es un borrador."
+
+  - name: stg_pokemon
+    description: "Caracteristicas de Pokemon extraidas mediante PokeAPI."
+    columns:
+      - name: pokemon_id
+        description: "Identificador unico del Pokemon."
+      - name: pokemon_name
+        description: "Nombre del Pokemon."
+      - name: base_experience
+        description: "Experiencia base."
+      - name: height_dm
+        description: "Altura expresada en decimetros."
+      - name: weight_hg
+        description: "Peso expresado en hectogramos."
+      - name: is_default
+        description: "Indica si corresponde a la variante predeterminada."

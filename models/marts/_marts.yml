@@ -1,0 +1,150 @@
+﻿version: 2
+
+models:
+  - name: dim_repository
+    description: "Dimension de repositorios de GitHub."
+    columns:
+      - name: repository_id
+        description: "Clave primaria del repositorio."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: repository_name
+        description: "Nombre del repositorio."
+
+      - name: full_name
+        description: "Nombre completo del repositorio y propietario."
+
+      - name: language
+        description: "Lenguaje principal de programacion."
+
+      - name: size
+        description: "Tamano del repositorio informado por GitHub."
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                strictly: false
+
+      - name: is_fork
+        description: "Indica si es una copia de otro repositorio."
+
+  - name: dim_date
+    description: "Dimension calendario para analisis temporal."
+    columns:
+      - name: date_id
+        description: "Clave primaria de fecha en formato AAAAMMDD."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: full_date
+        description: "Fecha completa del calendario."
+
+      - name: year
+        description: "Anio calendario."
+
+      - name: month
+        description: "Mes calendario."
+
+      - name: day
+        description: "Dia del mes."
+
+      - name: quarter
+        description: "Trimestre calendario."
+
+  - name: fact_releases
+    description: "Tabla de hechos de publicaciones de GitHub. Una fila por publicacion."
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1
+            strictly: false
+
+    columns:
+      - name: release_id
+        description: "Clave primaria de la publicacion."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: repository_id
+        description: "Clave foranea hacia dim_repository."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_repository')
+                field: repository_id
+
+      - name: date_id
+        description: "Clave foranea hacia dim_date."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_id
+
+      - name: tag_name
+        description: "Etiqueta de la version publicada."
+
+      - name: published_at
+        description: "Fecha y hora de publicacion."
+
+      - name: prerelease
+        description: "Indicador de version preliminar."
+
+      - name: release_count
+        description: "Medida unitaria para contabilizar publicaciones."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1]
+                quote: false
+
+  - name: mart_pokemon
+    description: "Modelo analitico independiente de PokeAPI."
+    columns:
+      - name: pokemon_id
+        description: "Identificador unico del Pokemon."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: pokemon_name
+        description: "Nombre del Pokemon."
+
+      - name: base_experience
+        description: "Experiencia base del Pokemon."
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                strictly: false
+
+      - name: height_dm
+        description: "Altura original en decimetros."
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                strictly: true
+
+      - name: weight_hg
+        description: "Peso original en hectogramos."
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                strictly: true
+
+      - name: height_m
+        description: "Altura convertida a metros."
+
+      - name: weight_kg
+        description: "Peso convertido a kilogramos."
+
+      - name: is_default
+        description: "Indicador de variante predeterminada."
