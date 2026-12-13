@@ -1,0 +1,20 @@
+﻿version: 2
+
+sources:
+  - name: github
+    database: ingenieria_datos
+    schema: raw
+    description: Datos extraidos de GitHub mediante Airbyte.
+    tables:
+      - name: repositories
+        description: Repositorios de software.
+      - name: releases
+        description: Versiones publicadas de software.
+
+  - name: pokeapi
+    database: ingenieria_datos
+    schema: raw
+    description: Datos extraidos de PokeAPI mediante Airbyte.
+    tables:
+      - name: pokemon
+        description: Caracteristicas de Pokemon.
