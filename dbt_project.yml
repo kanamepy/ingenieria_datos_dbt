@@ -1,4 +1,4 @@
-﻿name: 'ingenieria_datos_dbt'
+name: 'ingenieria_datos_dbt'
 version: '1.0.0'
 config-version: 2
 
@@ -26,6 +26,13 @@ models:
     marts:
       +materialized: table
       +schema: marts
+
+    main_staging:
+      +materialized: view
+      +schema: main_staging
+    main_marts:
+      +materialized: table
+      +schema: main_marts
 
 vars:
   'dbt_date:time_zone': 'America/Asuncion'

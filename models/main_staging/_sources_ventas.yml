@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: mysql_ventas
+    database: ingenieria_datos
+    schema: raw
+    description: "Datos de facturacion y cobranzas extraidos de MySQL mediante Airbyte."
+
+    tables:
+      - name: clientes
+        description: "Datos maestros de clientes."
+
+      - name: productos
+        description: "Datos maestros de productos."
+
+      - name: facturas
+        description: "Cabeceras de facturas emitidas."
+
+      - name: detalle_facturas
+        description: "Posiciones de facturas con cantidades, precios e IVA."
+
+      - name: cobranzas
+        description: "Pagos recibidos de clientes."

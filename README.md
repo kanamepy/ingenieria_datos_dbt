@@ -310,3 +310,297 @@ contables, detectar inconsistencias, verificar la
 integridad de los datos y reducir el tiempo dedicado
 a los controles manuales.
 
+
+---
+
+# Tarea Clase 7 - Pipeline de Ventas y Cobranzas
+
+## Objetivo
+
+Implementar un pipeline automatizado de ingenieria
+de datos para el analisis de facturacion y cobranzas,
+integrando MySQL, Airbyte, MotherDuck, dbt, Prefect
+y Metabase.
+
+## Arquitectura de la solucion
+
+MySQL -> Airbyte -> MotherDuck RAW -> dbt Staging
+-> dbt Marts -> Metabase
+
+Prefect se utiliza para orquestar la extraccion,
+carga, transformacion y conciliacion financiera.
+
+## Herramientas utilizadas
+
+- MySQL
+- Docker
+- Airbyte
+- MotherDuck
+- Python 3.12.10
+- dbt Core 1.12.8
+- dbt-duckdb 1.11.1
+- Prefect 3.9.8
+- python-dotenv 1.2.4
+- requests 2.34.2
+- Metabase
+- Git y GitHub
+
+## Fuente de datos MySQL
+
+Se utilizaron datos de un escenario academico
+de facturacion y cobranzas.
+
+| Tabla | Registros |
+|---|---:|
+| clientes | 10 |
+| productos | 10 |
+| facturas | 120 |
+| detalle_facturas | 360 |
+| cobranzas | 90 |
+| Total | 590 |
+
+Scripts de base de datos:
+
+- crear_tablas.sql
+- cargar_datos.sql
+
+## Integracion con Airbyte
+
+Conexion: MySQL_Ventas -> MotherDuck
+
+Las cinco tablas fueron sincronizadas correctamente
+en el esquema RAW de la base ingenieria_datos.
+
+## Transformaciones con dbt
+
+### Esquema main_staging
+
+- stg_clientes
+- stg_productos
+- stg_facturas
+- stg_detalle_facturas
+- stg_cobranzas
+
+### Esquema main_marts
+
+- dim_cliente
+- dim_producto
+- dim_fecha_ventas
+- fact_ventas
+- fact_cuentas_por_cobrar
+
+Se implementaron cinco vistas Staging y cinco
+tablas Marts.
+
+El modelo fact_ventas trabaja a nivel de detalle
+de factura, mientras que fact_cuentas_por_cobrar
+trabaja a nivel de factura, evitando duplicar
+los importes de las cobranzas.
+
+## Orquestacion con Prefect
+
+Archivo principal: pipeline_ventas.py
+
+| Tarea | Descripcion | Resultado |
+|---|---|---|
+| 01 | Autenticacion Airbyte | Completed |
+| 02 | Iniciar sincronizacion | Completed |
+| 03 | Verificar sincronizacion | Completed |
+| 04 | Ejecutar main_staging | Completed |
+| 05 | Ejecutar main_marts | Completed |
+| 06 | Conciliacion financiera | Completed |
+
+Flujo: Pipeline Ventas y Cobranzas Tarea 7
+
+- Ejecucion: muscular-kakapo.
+- Tareas completadas: 6 de 6.
+- Duracion: 4 minutos y 11 segundos.
+- Estado final: Completed.
+
+## Calidad y conciliacion de datos
+
+Se incorporo la prueba personalizada:
+
+tests/test_conciliacion_financiera.sql
+
+Esta prueba compara los importes del esquema RAW
+con los resultados de la tabla analitica
+fact_cuentas_por_cobrar.
+
+Resultado de la prueba: PASS.
+
+## Resultados financieros
+
+Todos los importes se expresan en guaranies (PYG).
+
+| Indicador | Importe |
+|---|---:|
+| Cantidad de facturas | 120 |
+| Importe neto | 199908000 |
+| IVA | 19990800 |
+| Total facturado | 219898800 |
+| Total cobrado | 137359750 |
+| Saldo pendiente | 82539050 |
+| Diferencia de conciliacion | 0 |
+
+## Dashboard de Metabase
+
+Nombre: Gestion de Facturacion y Cobranzas T7
+
+Visualizaciones implementadas:
+
+1. Total facturado.
+2. Total cobrado.
+3. Saldo pendiente.
+4. Distribucion de cobranzas.
+5. Evolucion mensual de facturacion.
+
+Filtros dinamicos:
+
+- Periodo de facturacion.
+- Cliente.
+
+Ambos filtros fueron vinculados a las cinco
+visualizaciones.
+
+## Pruebas funcionales y conciliacion
+
+| Escenario | Facturado | Cobrado | Pendiente |
+|---|---:|---:|---:|
+| Sin filtros | 219898800 | 137359750 | 82539050 |
+| Cliente 001 | 13186800 | 8208750 | 4978050 |
+| Intervalo de fechas | 1032900 | 1032900 | 0 |
+| Cliente 001 e intervalo | 1032900 | 1032900 | 0 |
+
+Intervalo probado: 01/03/2001 al 01/01/2026.
+
+Los cuatro escenarios fueron contrastados mediante
+consultas SQL independientes en MotherDuck.
+
+Resultado: 12 de 12 importes coincidentes.
+
+Tambien se verifico el restablecimiento de los
+valores originales al eliminar los filtros.
+
+Se verificaron las opciones de exportacion de
+resultados en CSV, XLSX y JSON.
+
+## Configuracion y reproduccion
+
+Instalar las dependencias:
+
+    python -m pip install -r requirements.txt
+
+Preparar las tablas y los datos en MySQL.
+
+Configurar la conexion de Airbyte con MotherDuck.
+
+Configurar profiles.yml de dbt fuera del repositorio.
+
+Crear el archivo de configuracion local:
+
+    Copy-Item .env.example .env
+
+Completar las variables con credenciales propias.
+
+Instalar los paquetes de dbt:
+
+    dbt deps
+
+Iniciar Prefect en una terminal independiente:
+
+    prefect server start
+
+Ejecutar el pipeline desde otra terminal con el
+entorno virtual activado:
+
+    python pipeline_ventas.py
+
+Acceder a Prefect:
+
+http://127.0.0.1:4200
+
+Acceder a Metabase, una vez instalado y configurado:
+
+http://localhost:3000
+
+Las visualizaciones y los filtros de Metabase
+se configuran desde su interfaz grafica.
+
+## Seguridad
+
+- El archivo .env permanece excluido de Git.
+- El archivo .env.example no contiene credenciales.
+- Las credenciales se administran mediante
+  variables de entorno.
+- Metabase utiliza un token de solo lectura.
+- Prefect y dbt requieren acceso de lectura
+  y escritura para las transformaciones.
+
+## Incidencias tecnicas
+
+Durante la configuracion de Airbyte se identificaron
+caracteres de control ANSI en las credenciales
+recuperadas mediante abctl.
+
+Se limpiaron estos caracteres y se verifico
+la autenticacion mediante una respuesta HTTP 200.
+
+Durante la ejecucion de Prefect se registro
+una excepcion ConnectionResetError (WinError 10054).
+
+El pipeline continuo su ejecucion y finalizo
+en estado Completed con las seis tareas exitosas.
+
+La causa raiz de esta excepcion no fue determinada.
+
+## Conclusion personal
+
+Esta actividad me permitio comprender el proceso
+completo de ingenieria de datos, desde la extraccion
+hasta la presentacion de indicadores financieros.
+
+Desde mi experiencia trabajando con SAP, pude
+relacionar esta practica con los procesos de
+facturacion, cuentas por cobrar y conciliacion
+financiera.
+
+La automatizacion mediante Prefect permite reducir
+la intervencion manual y controlar la ejecucion
+de las distintas etapas del pipeline.
+
+Considero que la integracion de estas herramientas
+puede ser de gran utilidad para automatizar
+conciliaciones, detectar inconsistencias y facilitar
+la toma de decisiones mediante indicadores
+gerenciales.
+
+
+## Evidencias de la Tarea 7
+
+### Sincronizacion con Airbyte
+
+![Airbyte](evidencias/TAREA_7/01_AIRBYTE_SINCRONIZACION.png)
+
+### Conciliacion financiera con dbt
+
+![dbt](evidencias/TAREA_7/02_DBT_CONCILIACION.png)
+
+### Pipeline automatizado con Prefect
+
+![Prefect](evidencias/TAREA_7/03_PREFECT_PIPELINE.png)
+
+### Dashboard de Metabase
+
+![Dashboard](evidencias/TAREA_7/04_METABASE_DASHBOARD.png)
+
+### Pruebas funcionales
+
+- [Filtro Cliente](evidencias/TAREA_7/05_FILTRO_CLIENTE.png)
+- [Filtro Periodo](evidencias/TAREA_7/06_FILTRO_PERIODO.png)
+- [Filtros combinados](evidencias/TAREA_7/07_FILTROS_COMBINADOS.png)
+
+### Conciliacion final MotherDuck - Metabase
+
+![Conciliacion](evidencias/TAREA_7/08_CONCILIACION_FINAL.png)
+
